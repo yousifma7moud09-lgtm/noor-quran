@@ -10,6 +10,23 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+
+<div class="login" id="loginScreen" hidden>
+  <div class="login-card">
+    <div class="login-brand">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 48 48" width="26" height="26"><path d="M24 4l4.9 10 11 1.6-8 7.8 1.9 11L24 29.2 14.2 34.4 16.1 23.4 8.1 15.6l11-1.6z" fill="currentColor"/></svg></span>
+      <div>
+        <h1>نور الحفظ</h1>
+        <p>منصة تحفيظ القرآن — طالب · معلم · ولي أمر</p>
+      </div>
+    </div>
+    <p class="login-lead">اختار دورك وادخل على الحساب التجريبي</p>
+    <div class="role-cards" id="roleCards"></div>
+    <div class="accounts" id="accountList" hidden></div>
+    <p class="login-hint" id="loginModeHint"></p>
+  </div>
+</div>
+
 <div class="app">
 
   <header class="topbar">
@@ -24,6 +41,12 @@
     </div>
 
     <div class="top-actions">
+      <div class="userchip" id="userChip" hidden>
+        <span class="uc-role" id="userRole">طالب</span>
+        <span class="uc-name" id="userName"></span>
+        <button id="switchBtn" type="button" title="تغيير الحساب">تبديل</button>
+        <button id="logoutBtn" type="button" title="خروج">خروج</button>
+      </div>
       <label class="field-inline">
         <span>القارئ</span>
         <select id="reciterSelect" aria-label="اختيار القارئ">
@@ -41,21 +64,33 @@
   </header>
 
   <nav class="tabs" id="tabs" aria-label="أقسام الموقع">
-    <button class="tab is-active" data-view="read">
+    <button class="tab is-active" data-view="read" data-role="student">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 016.5 3H19v15H6.5A2.5 2.5 0 004 20.5z"/><path d="M4 20.5A2.5 2.5 0 016.5 18H19v3H6.5"/></svg>
       <span>المصحف</span>
     </button>
-    <button class="tab" data-view="wird">
+    <button class="tab" data-view="wird" data-role="student">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
       <span>ورد النهاردة</span>
     </button>
-    <button class="tab" data-view="progress">
+    <button class="tab" data-view="progress" data-role="student">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15v-4"/><path d="M12 15V7"/><path d="M16 15v-6"/></svg>
       <span>تقدمي</span>
     </button>
-    <button class="tab" data-view="teacher">
+    <button class="tab" data-view="submissions" data-role="student">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 013 3v5a3 3 0 01-6 0V6a3 3 0 013-3zM5 11a7 7 0 0014 0M12 18v3"/></svg>
+      <span>تلاوتي</span>
+    </button>
+    <button class="tab" data-view="summary" data-role="student">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg>
-      <span>ملخص المعلم</span>
+      <span>ملخص</span>
+    </button>
+    <button class="tab" data-view="teacher" data-role="teacher">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4-9-4zM7 11v5c0 1.7 2.2 3 5 3s5-1.3 5-3v-5"/></svg>
+      <span>طلابي</span>
+    </button>
+    <button class="tab" data-view="parent" data-role="parent">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 11a3 3 0 100-6 3 3 0 000 6zM2 20a6 6 0 0112 0M17 11a3 3 0 100-6M15 20a6 6 0 017-5.7"/></svg>
+      <span>متابعة ابني</span>
     </button>
   </nav>
 
@@ -230,10 +265,10 @@
     </section>
 
     <!-- ============ ملخص المعلم ============ -->
-    <section id="view-teacher" class="view">
+    <section id="view-summary" class="view">
       <div class="view-head">
-        <h2 class="view-title">ملخص المعلم / ولي الأمر</h2>
-        <p class="view-sub">صفحة واحدة فيها خلاصة تقدم الطالب، تقدر تطبعها أو تبعتها.</p>
+        <h2 class="view-title">ملخص الطالب</h2>
+        <p class="view-sub">صفحة واحدة فيها خلاصة تقدمك، تقدر تطبعها أو تبعتها للمعلم أو ولي الأمر.</p>
       </div>
 
       <div class="card form-card">
@@ -249,6 +284,26 @@
 
       <div class="card summary" id="teacherSummary"></div>
     </section>
+
+    <!-- ============ تلاوتي (الطالب) ============ -->
+    <section id="view-submissions" class="view">
+      <div class="view-head">
+        <h2 class="view-title">تلاوتي</h2>
+        <p class="view-sub">سجّل تلاوتك من أي آية في المصحف، ابعت للمعلم، واقرأ تقييمه وأخطاءك.</p>
+      </div>
+      <div class="card submit-how">
+        <b>إزاي تبعت تلاوة؟</b>
+        <p class="card-note">افتح السورة من «المصحف» ← اضغط 🎙 سجّل جنب الآية ← سجّل صوتك ← بعد الحفظ اضغط «ابعت للمعلم».</p>
+      </div>
+      <div id="submissionsList" class="rec-rows"></div>
+      <p class="empty" id="submissionsEmpty" hidden>لسه مبعتتش أي تلاوة. سجّل من المصحف وابعت أول واحدة.</p>
+    </section>
+
+    <!-- ============ المعلم ============ -->
+    <section id="view-teacher" class="view"></section>
+
+    <!-- ============ ولي الأمر ============ -->
+    <section id="view-parent" class="view"></section>
   </main>
 
   <footer class="foot">
@@ -283,12 +338,16 @@
 
 <noscript><p style="padding:24px;color:#f0d48a;font-family:sans-serif">الموقع ده محتاج JavaScript شغال عشان يعرض القرآن ويشغّل الصوت.</p></noscript>
 
+<script src="config.js"></script>
+<script src="roles.js"></script>
 <script src="quran-data.js"></script>
 <script src="core.js"></script>
 <script src="player.js"></script>
 <script src="recorder.js"></script>
 <script src="ayah.js"></script>
 <script src="views-read.js"></script>
+<script src="teacher.js"></script>
+<script src="parent.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

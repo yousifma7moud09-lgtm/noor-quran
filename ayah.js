@@ -8,6 +8,7 @@
   const ICON_MIC = 'M12 3a3 3 0 013 3v5a3 3 0 01-6 0V6a3 3 0 013-3zM5 11a7 7 0 0014 0M12 18v3';
   const ICON_CHECK = 'M4 12l5 5L20 6';
   const ICON_TRASH = 'M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13';
+  const ICON_SEND = 'M22 2L11 13M22 2l-7 20-4-9-9-4z';
 
   function svgIcon(d) {
     return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>';
@@ -32,6 +33,33 @@
       if (onDelete) onDelete();
     });
     box.append(audio, meta, del);
+
+    // إرسال التلاوة للمعلم (للطالب فقط)
+    const DB = global.NoorDB;
+    if (DB) {
+      const user = DB.currentUser();
+      if (user && user.role === 'student') {
+        const sent = DB.recitationsOf(user.id).find(r => r.recId === rec.id);
+        const send = el('button', {
+          class: 'mini send' + (sent ? ' on' : ''),
+          html: svgIcon(ICON_SEND) + '<span>' + (sent ? 'اتبعت ✓' : 'ابعت للمعلم') + '</span>'
+        });
+        if (sent) {
+          send.disabled = true;
+        } else {
+          send.addEventListener('click', () => {
+            DB.addRecitation({ studentId: user.id, surah: rec.s, from: rec.a, to: rec.a, recId: rec.id, dur: rec.dur });
+            send.classList.add('on');
+            const label = send.querySelector('span');
+            if (label) label.textContent = 'اتبعت ✓';
+            send.disabled = true;
+            toast('اتبعت للمعلم ✓');
+            document.dispatchEvent(new CustomEvent('noor:submissions'));
+          });
+        }
+        box.appendChild(send);
+      }
+    }
     return box;
   }
 

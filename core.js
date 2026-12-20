@@ -48,7 +48,7 @@
   }
 
   /* ---------- التخزين ---------- */
-  const KEY = 'noor.quds.v1';
+  const KEY = 'noor.quds.v1' + (global.NoorSession ? '.' + global.NoorSession : '');
   const DEFAULT_STATE = {
     name: '',
     memorized: {},     // "2:255": timestamp

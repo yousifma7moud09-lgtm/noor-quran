@@ -2,6 +2,7 @@
 (function (global) {
   'use strict';
   const N = global.Noor;
+  const DB = global.NoorDB;
   const { $, $$, el, ar, arTime, dayKey, prettyDate, state, save, reset, BY_NUMBER, SURAHS,
     isMem, memInSurah, countMem, surahsTouched, TOTAL_AYAHS, Player, Rec, toast, surahLabel } = N;
 
@@ -13,7 +14,10 @@
     $$('.tab, .bottomnav button').forEach(b => b.classList.toggle('is-active', b.dataset.view === name));
     if (name === 'wird') Wird.render();
     if (name === 'progress') Progress.refresh();
-    if (name === 'teacher') Teacher.render();
+    if (name === 'summary') Teacher.render();
+    if (name === 'submissions') Submissions.render();
+    if (name === 'teacher') N.Teacher.render();
+    if (name === 'parent') N.Parent.render();
     if (name === 'read') N.Read.refresh();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -336,6 +340,50 @@
     }
   };
 
+
+  /* ================= تلاوتي (الطالب) ================= */
+  const Submissions = {
+    render() {
+      const user = DB.currentUser();
+      const list = $('#submissionsList');
+      const empty = $('#submissionsEmpty');
+      if (!user) return;
+      const recs = DB.recitationsOf(user.id);
+      list.innerHTML = '';
+      empty.hidden = recs.length > 0;
+      recs.forEach(r => {
+        const su = BY_NUMBER[r.surah];
+        const row = el('div', { class: 'rec-row' }, [
+          el('div', { class: 'rr-main' }, [
+            el('b', { text: 'سورة ' + su.name + ' · آية ' + ar(r.from) + (r.to !== r.from ? '–' + ar(r.to) : '') }),
+            el('small', { text: prettyDate(dayKey(new Date(r.ts))) })
+          ]),
+          r.status === 'reviewed'
+            ? el('span', { class: 'pill ok', text: 'مقيّمة · ' + String(r.review.score).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[+d]) + '/١٠' })
+            : el('span', { class: 'pill pending', text: 'بانتظار مراجعة المعلم' })
+        ]);
+        const item = N.Rec.items.find(x => x.id === r.recId);
+        if (item) {
+          const audio = el('audio', { controls: '', preload: 'metadata' });
+          audio.src = URL.createObjectURL(item.blob);
+          row.appendChild(audio);
+        }
+        if (r.review) {
+          if (r.review.comment) row.appendChild(el('p', { class: 'ri-comment', text: '«' + r.review.comment + '»' }));
+          if ((r.review.errors || []).length) {
+            const errs = el('div', { class: 'err-list' });
+            r.review.errors.forEach(e => errs.appendChild(el('span', { class: 'err-chip' }, [
+              el('b', { text: e.word || 'الآية كاملة' }),
+              el('small', { text: e.type + ' · آية ' + ar(e.ayah) })
+            ])));
+            row.appendChild(errs);
+          }
+        }
+        list.appendChild(row);
+      });
+    }
+  };
+
   /* ================= التشغيل ================= */
   function applyFont() {
     document.documentElement.style.setProperty('--qfs', state.fs + 'px');
@@ -362,6 +410,15 @@
       toast('القارئ: ' + N.RECITERS[sel.value]);
     });
     document.addEventListener('noor:recchange', () => Progress.refresh());
+
+    const logout = $('#logoutBtn');
+    if (logout) logout.addEventListener('click', () => {
+      if (!confirm('تسجيل الخروج من الحساب؟')) return;
+      DB.logout();
+      location.reload();
+    });
+    const sw = $('#switchBtn');
+    if (sw) sw.addEventListener('click', () => { DB.logout(); location.reload(); });
   }
 
   function buildBottomNav() {
@@ -369,12 +426,15 @@
     const nav = document.createElement('nav');
     nav.className = 'bottomnav';
     nav.setAttribute('aria-label', 'تنقل سريع');
-    [['read', 'المصحف', 'M4 5.5A2.5 2.5 0 016.5 3H19v15H6.5A2.5 2.5 0 004 20.5z'],
-     ['wird', 'ورد النهاردة', 'M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l3.5 2'],
-     ['progress', 'تقدمي', 'M4 19V5M4 19h16M8 15v-4M12 15V7M16 15v-6'],
-     ['teacher', 'ملخص المعلم', 'M12 4a4 4 0 100 8 4 4 0 000-8zM4 21a8 8 0 0116 0']
-    ].forEach(([v, label, d]) => {
-      const b = el('button', { type: 'button', 'data-view': v, class: v === 'read' ? 'is-active' : '' });
+    [['read', 'المصحف', 'M4 5.5A2.5 2.5 0 016.5 3H19v15H6.5A2.5 2.5 0 004 20.5z', 'student'],
+     ['wird', 'ورد النهاردة', 'M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l3.5 2', 'student'],
+     ['progress', 'تقدمي', 'M4 19V5M4 19h16M8 15v-4M12 15V7M16 15v-6', 'student'],
+     ['submissions', 'تلاوتي', 'M12 3a3 3 0 013 3v5a3 3 0 01-6 0V6a3 3 0 013-3zM5 11a7 7 0 0014 0M12 18v3', 'student'],
+     ['summary', 'ملخص', 'M12 4a4 4 0 100 8 4 4 0 000-8zM4 21a8 8 0 0116 0', 'student'],
+     ['teacher', 'طلابي', 'M3 7l9-4 9 4-9 4-9-4zM7 11v5c0 1.7 2.2 3 5 3s5-1.3 5-3v-5', 'teacher'],
+     ['parent', 'متابعة ابني', 'M8 11a3 3 0 100-6 3 3 0 000 6zM2 20a6 6 0 0112 0M17 11a3 3 0 100-6M15 20a6 6 0 017-5.7', 'parent']
+    ].forEach(([v, label, d, role]) => {
+      const b = el('button', { type: 'button', 'data-view': v, 'data-role': role, class: v === 'read' ? 'is-active' : '' });
       b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg><span>' + label + '</span>';
       b.addEventListener('click', () => go(v));
       nav.appendChild(b);
@@ -382,26 +442,62 @@
     document.querySelector('.app').appendChild(nav);
   }
 
+  function showLogin() {
+    $('#loginScreen').hidden = false;
+    document.querySelector('.app').classList.add('is-locked');
+    DB.renderLogin();
+    const hint = $('#loginModeHint');
+    if (hint) hint.textContent = DB.isDemo()
+      ? 'نسخة تجريبية: الحسابات والتقييمات محفوظة على الجهاز بس. ربط Supabase جاهز في config.js.'
+      : 'متصل بقاعدة البيانات.';
+  }
+
+  function applyRole(user) {
+    $('#userChip').hidden = false;
+    $('#userRole').textContent = DB.ROLE_LABEL[user.role] || '';
+    $('#userName').textContent = user.name;
+    const role = user.role;
+    $$('.tab[data-role]').forEach(t => { t.hidden = t.dataset.role !== role; });
+    // القارئ وحجم الخط للطالب بس
+    const reciter = document.querySelector('.field-inline');
+    const fontctl = document.querySelector('.fontctl');
+    if (reciter) reciter.hidden = role !== 'student';
+    if (fontctl) fontctl.hidden = role !== 'student';
+    $$('.bottomnav button[data-role]').forEach(t => { t.hidden = t.dataset.role !== role; });
+    const start = role === 'teacher' ? 'teacher' : role === 'parent' ? 'parent' : 'read';
+    go(start);
+  }
+
   function init() {
     applyFont();
     buildBottomNav();
     bindGlobal();
     Player.bindUI();
+
+    const user = DB.currentUser();
+    if (!user) {
+      showLogin();
+      return;
+    }
+
     N.Read.init();
     Wird.bind();
     Teacher.bind();
-    Rec.init().then(() => Progress.refresh());
+    Rec.init().then(() => { Progress.refresh(); Submissions.render(); });
     Wird.render();
     Progress.refresh();
     Teacher.render();
-    // زرار المتابعة
+    Submissions.render();
+    applyRole(user);
     if (state.last) $('#continueBtn').hidden = false;
+    document.addEventListener('noor:submissions', () => Submissions.render());
   }
 
   N.go = go;
+  N.Submissions = Submissions;
   N.Wird = Wird;
   N.Progress = Progress;
-  N.Teacher = Teacher;
+  N.Summary = Teacher;
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
