@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#071426">
+<meta name="description" content="نور الحفظ — موقع لحفظ القرآن الكريم: ١١٤ سورة بالرسم العثماني، تلاوة آية بآية، ورد يومي، تسجيل صوتك، ومتابعة تقدمك مع ملخص للمعلم.">
+<title>نور الحفظ — رفيقك في حفظ القرآن الكريم</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23071426'/%3E%3Cpath d='M32 12l4.6 9.4 10.4 1.5-7.5 7.3 1.8 10.3L32 35.6 22.7 40.5l1.8-10.3-7.5-7.3 10.4-1.5z' fill='%23d9b45a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 48 48" width="26" height="26"><path d="M24 4l4.9 10 11 1.6-8 7.8 1.9 11L24 29.2 14.2 34.4 16.1 23.4 8.1 15.6l11-1.6z" fill="currentColor"/></svg>
+      </span>
+      <div class="brand-text">
+        <h1>نور الحفظ</h1>
+        <p>رفيقك في حفظ القرآن الكريم</p>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <label class="field-inline">
+        <span>القارئ</span>
+        <select id="reciterSelect" aria-label="اختيار القارئ">
+          <option value="Alafasy_128kbps">مشاري العفاسي</option>
+          <option value="Husary_128kbps">محمود خليل الحصري</option>
+          <option value="Minshawy_Murattal_128kbps">محمد صديق المنشاوي</option>
+          <option value="Abdul_Basit_Murattal_192kbps">عبد الباسط عبد الصمد</option>
+        </select>
+      </label>
+      <div class="fontctl" role="group" aria-label="حجم خط الآيات">
+        <button id="fontMinus" title="تصغير الخط" aria-label="تصغير الخط">أ−</button>
+        <button id="fontPlus" title="تكبير الخط" aria-label="تكبير الخط">أ+</button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs" aria-label="أقسام الموقع">
+    <button class="tab is-active" data-view="read">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 016.5 3H19v15H6.5A2.5 2.5 0 004 20.5z"/><path d="M4 20.5A2.5 2.5 0 016.5 18H19v3H6.5"/></svg>
+      <span>المصحف</span>
+    </button>
+    <button class="tab" data-view="wird">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>
+      <span>ورد النهاردة</span>
+    </button>
+    <button class="tab" data-view="progress">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15v-4"/><path d="M12 15V7"/><path d="M16 15v-6"/></svg>
+      <span>تقدمي</span>
+    </button>
+    <button class="tab" data-view="teacher">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg>
+      <span>ملخص المعلم</span>
+    </button>
+  </nav>
+
+  <main>
+    <!-- ============ المصحف ============ -->
+    <section id="view-read" class="view is-active">
+
+      <div id="surahBrowser">
+        <div class="hero card">
+          <div class="hero-copy">
+            <p class="eyebrow">الرسم العثماني · ١١٤ سورة</p>
+            <h2>اقرأ، استمع، واحفظ على مهلك</h2>
+            <p class="lead">النص القرآني كامل (٦٢٣٦ آية) برسم عثماني واضح، تلاوة آية بآية بأربعة قرّاء، ورد يومي تحدد أنت حجمه، وتسجيل لصوتك تراجعه في أي وقت.</p>
+            <div class="hero-actions">
+              <button class="btn gold" data-go="wird">ابدأ ورد النهاردة</button>
+              <button class="btn ghost" id="continueBtn" hidden>كمّل من حيث وقفت</button>
+            </div>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <div class="ring"><span>٦٢٣٦</span><small>آية</small></div>
+          </div>
+        </div>
+
+        <div class="tools-row">
+          <div class="search">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            <input id="surahSearch" type="search" placeholder="ابحث باسم السورة أو رقمها…" aria-label="بحث عن سورة">
+          </div>
+          <div class="chips" id="typeFilter" role="group" aria-label="تصفية السور">
+            <button class="chip is-active" data-filter="all">الكل</button>
+            <button class="chip" data-filter="مكية">مكية</button>
+            <button class="chip" data-filter="مدنية">مدنية</button>
+          </div>
+        </div>
+
+        <div id="surahGrid" class="surah-grid"></div>
+        <p class="empty" id="surahEmpty" hidden>مفيش سورة بالاسم ده. جرّب اسم تاني.</p>
+      </div>
+
+      <div id="reader" hidden>
+        <button class="back" id="backToGrid">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+          كل السور
+        </button>
+
+        <div class="surah-head card">
+          <div class="surah-head-main">
+            <span class="surah-no" id="readerNo">١</span>
+            <div>
+              <h2 id="readerName">الفاتحة</h2>
+              <p id="readerMeta">مكية · ٧ آيات</p>
+            </div>
+          </div>
+          <div class="surah-head-actions">
+            <button id="playSurah" class="btn gold">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l12 8-12 8z"/></svg>
+              <span>تشغيل السورة</span>
+            </button>
+            <button id="wirdFromHere" class="btn ghost">ورد من هنا</button>
+          </div>
+          <div class="reader-progress">
+            <div class="bar"><i id="readerBar"></i></div>
+            <span id="readerProgressText">٠ / ٧ آية محفوظة</span>
+          </div>
+        </div>
+
+        <p class="basmala" id="basmala">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</p>
+        <div id="ayahList" class="ayahs"></div>
+      </div>
+    </section>
+
+    <!-- ============ ورد النهاردة ============ -->
+    <section id="view-wird" class="view">
+      <div class="view-head">
+        <h2 class="view-title">ورد النهاردة</h2>
+        <p class="view-sub" id="todayLabel"></p>
+      </div>
+
+      <div id="wirdSetup" class="card form-card">
+        <div class="form-grid">
+          <label class="field">
+            <span>السورة</span>
+            <select id="wirdSurah"></select>
+          </label>
+          <label class="field">
+            <span>تبدأ من آية</span>
+            <input id="wirdFrom" type="number" min="1" value="1" inputmode="numeric">
+          </label>
+          <label class="field">
+            <span>عدد الآيات</span>
+            <input id="wirdCount" type="number" min="1" max="20" value="5" inputmode="numeric">
+          </label>
+        </div>
+        <div class="quick-counts" role="group" aria-label="عدد آيات سريع">
+          <button class="chip" data-count="3">٣ آيات</button>
+          <button class="chip is-active" data-count="5">٥ آيات</button>
+          <button class="chip" data-count="10">١٠ آيات</button>
+          <button class="chip" data-count="15">١٥ آية</button>
+        </div>
+        <button id="wirdStart" class="btn gold wide">ابدأ الورد</button>
+      </div>
+
+      <div id="wirdActive" hidden>
+        <div class="wird-head card">
+          <div class="wird-head-top">
+            <div>
+              <h3 id="wirdTitle">سورة البقرة · آية ١ إلى ٥</h3>
+              <p id="wirdSub">كل ما تحفظ آية علّم عليها ✓</p>
+            </div>
+            <div class="wird-counter"><b id="wirdDone">٠</b><span class="of">من</span><span id="wirdTotal">٥</span></div>
+          </div>
+          <div class="bar big"><i id="wirdBar"></i></div>
+          <div class="wird-actions">
+            <button id="wirdPlay" class="btn gold">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l12 8-12 8z"/></svg>
+              <span>استمع للورد</span>
+            </button>
+            <button id="wirdFinish" class="btn">خلّصت الورد</button>
+            <button id="wirdReset" class="btn ghost">تغيير الورد</button>
+          </div>
+        </div>
+        <div id="wirdList" class="ayahs"></div>
+      </div>
+
+      <div id="wirdHistory" class="card">
+        <h3 class="card-title">آخر أيام الورد</h3>
+        <ul class="history" id="wirdHistoryList"></ul>
+      </div>
+    </section>
+
+    <!-- ============ تقدمي ============ -->
+    <section id="view-progress" class="view">
+      <div class="view-head">
+        <h2 class="view-title">تقدمي</h2>
+        <p class="view-sub">كل آية علّمت عليها محفوظة بتتسجل هنا على جهازك.</p>
+      </div>
+
+      <div class="stats" id="statCards"></div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3 class="card-title">إجمالي الحفظ</h3>
+          <span class="card-note" id="overallText">٠ من ٦٢٣٦ آية</span>
+        </div>
+        <div class="bar big"><i id="overallBar"></i></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3 class="card-title">آخر ٧ أيام</h3>
+          <span class="card-note">آيات علّمت عليها محفوظة</span>
+        </div>
+        <div class="chart" id="weekChart"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3 class="card-title">تقدمك في السور</h3>
+          <span class="card-note">السور اللي بدأت فيها</span>
+        </div>
+        <ul class="surah-progress" id="surahProgressList"></ul>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3 class="card-title">تسجيلاتك</h3>
+          <span class="card-note" id="recCountNote">٠ تسجيل</span>
+        </div>
+        <ul class="rec-list" id="recList"></ul>
+        <p class="empty" id="recEmpty">لسه مفيش تسجيلات. افتح أي سورة واضغط «سجّل» جنب الآية.</p>
+      </div>
+    </section>
+
+    <!-- ============ ملخص المعلم ============ -->
+    <section id="view-teacher" class="view">
+      <div class="view-head">
+        <h2 class="view-title">ملخص المعلم / ولي الأمر</h2>
+        <p class="view-sub">صفحة واحدة فيها خلاصة تقدم الطالب، تقدر تطبعها أو تبعتها.</p>
+      </div>
+
+      <div class="card form-card">
+        <label class="field">
+          <span>اسم الطالب</span>
+          <input id="studentName" type="text" placeholder="اكتب اسم الطالب…" maxlength="60">
+        </label>
+        <div class="wird-actions">
+          <button id="printSummary" class="btn gold">طباعة / حفظ PDF</button>
+          <button id="resetAll" class="btn ghost danger">مسح كل البيانات</button>
+        </div>
+      </div>
+
+      <div class="card summary" id="teacherSummary"></div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>النص القرآني بالرسم العثماني من مشروع المصحف الإلكتروني <a href="https://quran.com" target="_blank" rel="noopener">quran.com</a> — ١١٤ سورة و٦٢٣٦ آية، وتم التحقق منه آية بآية مقابل مصدر ثانٍ (Tanzil). التلاوات من <a href="https://everyayah.com" target="_blank" rel="noopener">everyayah.com</a>.</p>
+    <p>بياناتك (الحفظ والورد والتسجيلات) محفوظة على جهازك بس.</p>
+  </footer>
+</div>
+
+<!-- مشغل الصوت العائم -->
+<div class="player" id="player" hidden>
+  <button class="player-btn gold" id="playerToggle" aria-label="تشغيل أو إيقاف">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path id="playerIcon" d="M7 4l12 8-12 8z"/></svg>
+  </button>
+  <div class="player-info">
+    <strong id="playerTitle">الفاتحة · آية ١</strong>
+    <span id="playerSub">مشاري العفاسي</span>
+  </div>
+  <div class="player-nav">
+    <button id="playerPrev" aria-label="الآية السابقة">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+    </button>
+    <button id="playerNext" aria-label="الآية التالية">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <button id="playerClose" aria-label="إغلاق المشغل">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<noscript><p style="padding:24px;color:#f0d48a;font-family:sans-serif">الموقع ده محتاج JavaScript شغال عشان يعرض القرآن ويشغّل الصوت.</p></noscript>
+
+<script src="quran-data.js"></script>
+<script src="core.js"></script>
+<script src="player.js"></script>
+<script src="recorder.js"></script>
+<script src="ayah.js"></script>
+<script src="views-read.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
